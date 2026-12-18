@@ -1,7 +1,9 @@
 # Applies supabase/migrations/*.sql to the production database whenever a
 # migration lands on main. Schema changes are PRs, not SQL-editor pastes.
 #
-# Required repository secrets (Settings -> Secrets and variables -> Actions):
+# Secrets live in the `supabase-production` environment (Settings -> Environments),
+# which has a required reviewer, so every run waits for approval before it can
+# read them. They are NOT repository-level secrets:
 #   SUPABASE_ACCESS_TOKEN  - personal access token from supabase.com/dashboard/account/tokens
 #   SUPABASE_DB_PASSWORD   - database password (Project Settings -> Database)
 #
@@ -27,9 +29,13 @@ concurrency:
   group: deploy-migrations
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
   push_migrations:
     runs-on: ubuntu-latest
+    environment: supabase-production
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
